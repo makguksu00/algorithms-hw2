@@ -86,7 +86,7 @@ def main():
     rows = list(measure(args.chain_only))
     basename = "chaining" if args.chain_only else "results"
     with (OUTPUT / f"{basename}.csv").open("w", newline="") as file:
-        writer = csv.writer(file)
+        writer = csv.writer(file, lineterminator='\n')
         writer.writerow(("target_load", "actual_load", "method", "hit_mean", "miss_mean", "hit_theory", "miss_theory"))
         writer.writerows(rows)
     if args.chain_only:
