@@ -33,7 +33,8 @@ class ShortenerTests(unittest.TestCase):
                 self.assertEqual(app.expand("1"), "https://example.com/a")
                 self.assertIsNone(app.expand("3"))
                 self.assertIsNone(app.expand("!"))
-                for url in ("ftp://example.com", "https://", "http://a b", "https://a/" + "b" * 2048):
+                for url in ("ftp://example.com", "https://", "http://a b", "https://a/" + "b" * 2048,
+                            r"https://example.org\oops"):
                     with self.assertRaises(ValueError):
                         app.shorten(url)
 

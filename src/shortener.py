@@ -12,8 +12,10 @@ class Shortener:
 
     def shorten(self, url):
         url = url.strip()
-        if len(url) > 2048 or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in url):
-            raise ValueError("주소의 길이와 공백을 확인하세요.")
+        if len(url) > 2048 or '\\' in url or any(
+            c.isspace() or ord(c) < 32 or ord(c) == 127 for c in url
+        ):
+            raise ValueError("주소의 길이, 공백, 역슬래시를 확인하세요.")
         if not url.startswith(("https://", "http://")) or not urlsplit(url).hostname:
             raise ValueError("호스트가 있는 http:// 또는 https:// 주소를 입력하세요.")
         existing = self.urls.get(url)
