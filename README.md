@@ -26,4 +26,4 @@ HTTP(S) URL을 Base62 코드로 단축합니다. URL과 단축 코드의 양방�
 
 ## 실험
 
-`experiments/results.csv`와 `experiments/results.png`에 두 방식의 비교 결과가 있습니다. 테이블 크기 4093을 고정하고 α 0.1부터 0.9까지 측정합니다. 시드 2026으로 12회 반복하며, 각 적재율과 시행에서 각 방식에 같은 삽입 키와 같은 성공·실패 조회 키를 사용합니다. 성공·실패 조회는 각각 2,000회입니다. `experiments/chaining.csv`는 체이닝만 측정한 결과입니다.
+`experiments/results.csv`와 `experiments/results.png`에 두 방식의 비교 결과가 있습니다. 테이블 크기 4093을 고정하고 α 0.1부터 0.9까지 측정합니다. 시드 2026으로 12회 반복하며, 각 적재율과 시행에서 각 방식에 같은 삽입 키와 같은 성공·실패 조회 키를 사용합니다. 성공·실패 조회는 각각 2,000회입니다. `experiments/chaining.csv`와 `experiments/chaining.svg`는 적재율 0.25~4.0에서 체이닝만 측정한 결과입니다.

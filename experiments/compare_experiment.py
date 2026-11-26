@@ -20,38 +20,40 @@ def sample_urls(rng, count):
 
 
 def measure(chaining_only=False):
+    targets = [level / 4 for level in range(1, 17)] if chaining_only else [level / 10 for level in range(1, 10)]
+    sample_capacity = max(CAPACITY, int(CAPACITY * targets[-1]))
     rng = Random(SEED)
     types = (HashTable,) if chaining_only else (HashTable, ProbingTable)
     names = ("chain",) if chaining_only else ("chain", "probe")
-    raw = [[[] for _ in range(9)] for _ in types]
+    raw = [[[] for _ in targets] for _ in types]
     for _ in range(TRIALS):
-        urls = sample_urls(rng, CAPACITY + QUERIES)
-        misses = urls[CAPACITY:]
+        urls = sample_urls(rng, sample_capacity + QUERIES)
+        misses = urls[sample_capacity:]
         tables = [table_type(CAPACITY, max_load=None) for table_type in types]
         count = 0
-        for level in range(1, 10):
-            limit = CAPACITY * level // 10
+        for level, target in enumerate(targets):
+            limit = int(CAPACITY * target)
             for index in range(count, limit):
                 for table in tables:
                     table.put(urls[index], index)
             count = limit
             hits = rng.choices(urls[:count], k=QUERIES)
             for dataset, table in zip(raw, tables):
-                dataset[level - 1].append((
+                dataset[level].append((
                     mean(table.find(key)[1] for key in hits),
                     mean(table.find(key)[1] for key in misses),
                 ))
-    for level in range(1, 10):
-        load = (CAPACITY * level // 10) / CAPACITY
+    for level, target in enumerate(targets):
+        load = int(CAPACITY * target) / CAPACITY
         for name, dataset in zip(names, raw):
-            hit, miss = zip(*dataset[level - 1])
+            hit, miss = zip(*dataset[level])
             if name == "chain":
                 expected_hit = 1 + load / 2
                 expected_miss = load
             else:
                 expected_hit = (1 + 1 / (1 - load)) / 2
                 expected_miss = (1 + 1 / (1 - load)**2) / 2
-            yield (level / 10, load, name, mean(hit), mean(miss), expected_hit, expected_miss)
+            yield (target, load, name, mean(hit), mean(miss), expected_hit, expected_miss)
 
 
 def graph(rows, path):
@@ -87,7 +89,11 @@ def main():
         writer = csv.writer(file)
         writer.writerow(("target_load", "actual_load", "method", "hit_mean", "miss_mean", "hit_theory", "miss_theory"))
         writer.writerows(rows)
-    if args.plot:
+    if args.chain_only:
+        from .probe_experiment import write_chaining_svg
+
+        write_chaining_svg(rows, OUTPUT / "chaining.svg")
+    elif args.plot:
         graph(rows, OUTPUT / f"{basename}.png")
     for target, _, name, hit, miss, _, _ in rows:
         print(f"α={target:.1f}  {name:<5}  성공 {hit:6.3f}  실패 {miss:6.3f}")

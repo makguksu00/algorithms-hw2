@@ -24,7 +24,7 @@ serve:
 	@$(PYTHON) -m src.server --port $(PORT) --table $(TABLE) --capacity $(CAPACITY)
 
 experiment:
-	@$(PYTHON) -m experiments.compare_experiment --chain-only
+	@$(PYTHON) -m experiments.probe_experiment
 
 compare:
 	@$(PYTHON) -m experiments.compare_experiment
