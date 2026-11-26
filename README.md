@@ -1,52 +1,29 @@
-# 과제2 · 에이전트와 함께 만드는 URL 단축기
+# 고급알고리즘 과제 2 · URL 단축기
 
-2026-2 **고급알고리즘**(SIT2001-01) 과제2의 **시작 저장소**입니다.
-채팅창에 묻고 복사·붙여넣기 하던 방식에서 벗어나, Codespace 안의 에이전트가
-저장소를 읽고, 파일을 고치고, 테스트를 직접 돌리게 하는 방법을 익힙니다.
+HTTP(S) URL을 Base62 코드로 단축합니다. URL과 단축 코드의 양방향 대응은 호너 해시를 사용하는 직접 구현 테이블에 저장합니다.
 
-- 과제 안내: [lec-algorithm.github.io/lecture/article/hw2-2026](https://lec-algorithm.github.io/lecture/article/hw2-2026/)
-- 수업 슬라이드: [lec-algorithm.github.io/lecture/slides/hw2-2026](https://lec-algorithm.github.io/lecture/slides/hw2-2026/)
-- 해시 테이블 복습: [주제 08 해시 테이블](https://lec-algorithm.github.io/lecture/course/topic-08-hashing/)
+## 실행
 
-## 시작하기
-
-1. 이 저장소 상단의 **Use this template** → **Create a new repository**
-2. 저장소 이름은 `algorithms-hw2`처럼 정합니다. 공개(Public)로 만듭니다.
-3. 만들어진 **내 저장소**에서 **Code** → **Codespaces** 탭 → **Create codespace on main**
-4. 왼쪽 막대의 Copilot 아이콘을 눌러 채팅 창을 열고, 창 아래쪽에서 **Agent** 모드를 고릅니다.
-
-## 들어 있는 것
-
-| 파일 | 하는 일 |
-| --- | --- |
-| `SPEC.md` | 명세 틀. 에이전트가 초안을 쓰고 **본인이 고칩니다** |
-| `src/` · `tests/` · `experiments/` | 비어 있습니다. 수업에서 채웁니다 |
-| `tools/catchup.sh` | 수업 중 놓친 단계를 따라잡는 스크립트 |
-| `Makefile` | `make test` · `make serve` · `make experiment` |
-
-정답 코드는 들어 있지 않습니다. 에이전트는 작업 공간의 파일을 읽으므로, 정답이
-옆에 있으면 그대로 베껴 와서 연습이 되지 않습니다.
-
-## 명령
-
-컨테이너 안(Codespaces 터미널)에서 실행합니다.
-
-| 하고 싶은 것 | 명령 |
-| --- | --- |
+| 목적 | 명령 |
+|---|---|
 | 테스트 | `make test` |
-| 웹 서버 (포트 8000) | `make serve` |
-| 충돌 실험 | `make experiment` |
-| 놓친 단계 따라잡기 | `sh tools/catchup.sh <단계 번호>` |
+| 개별 체이닝 서버 | `make serve` |
+| 선형 탐지 서버 | `make serve TABLE=probe PORT=8001` |
+| 체이닝만 측정 | `make experiment` |
+| 두 방식 비교 CSV 재생성 | `make compare` |
+| 비교 CSV 및 PNG 재생성 | `make plot` (Matplotlib 필요) |
 
-외부 라이브러리는 쓰지 않습니다. Python 표준 모듈만으로 충분합니다.
+서버 실행 뒤 `http://localhost:8000/` 또는 `http://localhost:8001/`을 엽니다. Codespaces에서는 Ports 탭의 전달된 주소로 엽니다. 단축기, 테스트, CSV 생성에는 Python 표준 라이브러리만 필요합니다.
 
-## 로컬에서 하기
+## 충돌 재현
 
-```sh
-git clone https://github.com/<본인 계정>/<내 저장소>.git
-cd <내 저장소>
-docker compose up -d
-docker compose exec lab bash
-```
+새로 실행한 서버의 기본 크기 16에서 아래 URL을 차례대로 등록합니다.
 
-**이후 모든 `docker compose` 명령은 이 폴더에서 칩니다.**
+1. `https://example.com/a`
+2. `https://example.com/q`
+
+`/table`에서 두 URL의 홈 버킷이 같고 충돌 건수가 1인지 확인합니다. 개별 체이닝은 같은 버킷에서 두 노드를 연결합니다. 선형 탐지는 두 번째 URL을 다음 빈 칸에 둡니다. 각 행의 **호너 계산**을 누르면 문자마다 계산한 값을 확인할 수 있습니다. 코드 `1`과 `2`로 이동할 때 각각 원래 URL을 돌려줍니다.
+
+## 실험
+
+`experiments/results.csv`와 `experiments/results.png`에 두 방식의 비교 결과가 있습니다. 테이블 크기 4093을 고정하고 α 0.1부터 0.9까지 측정합니다. 시드 2026으로 12회 반복하며, 각 적재율과 시행에서 각 방식에 같은 삽입 키와 같은 성공·실패 조회 키를 사용합니다. 성공·실패 조회는 각각 2,000회입니다. `experiments/chaining.csv`와 `experiments/chaining.svg`는 적재율 0.25~4.0에서 체이닝만 측정한 결과입니다.
